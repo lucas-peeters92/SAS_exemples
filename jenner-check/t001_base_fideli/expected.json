@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-05T05:19:22.101385Z",
+  "_captured_run_id": "r_b9d6336e002e4586a3ec8536f8ebb88f",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_1.",
+    "NOTE: The data set VERIF.BASE_IND_COMPLET2017 has 8 observations and 33 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

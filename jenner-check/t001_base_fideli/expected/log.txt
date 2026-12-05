@@ -1,0 +1,194 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* stand-in libraries and a few mock rows shaped like the Fideli individual files */
+4          libname fideli ".";
+NOTE: Library FIDELI assigned path=..
+5          libname verif  ".";
+NOTE: Library VERIF assigned path=..
+6          data fideli.fideli_individu17_diff_1;
+7            length type_fisc $2 type_fisc2016 $2 anais 8 id_log2016 8 id_log 8 id_foy 8 id_foy2016 8
+8                   lien_familial $2 lien_familial2016 $2 situf_deb $1 situf_fin $1 sexe $1 andec $4
+9                   zoxyzd2 $2 dacoed2 $2 resid_anchang 8 pres_ind 8 biloc $1 biloc2016 8 csdep2016 $2 csdep $2 reg $2;
+10           input type_fisc $ type_fisc2016 $ anais id_log2016 id_log id_foy id_foy2016 lien_familial $ lien_familial2016 $
+11                 situf_deb $ situf_fin $ sexe $ andec $ resid_anchang pres_ind biloc $ biloc2016 csdep2016 $ csdep $ reg $;
+12           zoxyzd2="x"; dacoed2="x";
+13           datalines;
+18         ;
+19         run;
+NOTE: DATA FIDELI.FIDELI_INDIVIDU17_DIFF_1
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set FIDELI.FIDELI_INDIVIDU17_DIFF_1 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+20         data fideli.fideli_individu17_diff_2;
+21           set fideli.fideli_individu17_diff_1;
+22           anais = anais - 5; id_log2016 = id_log2016 + 100; id_log = id_log + 100; csdep2016="97";
+23         run;
+NOTE: DATA FIDELI.FIDELI_INDIVIDU17_DIFF_2
+
+
+NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_1.
+NOTE: The data set FIDELI.FIDELI_INDIVIDU17_DIFF_2 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+24         data fideli.fideli_individu17_diff_3;
+25           set fideli.fideli_individu17_diff_1;
+26           anais = anais + 10; id_log2016 = .; andec = "2017"; id_log = id_log + 200;
+27         run;
+NOTE: DATA FIDELI.FIDELI_INDIVIDU17_DIFF_3
+
+
+NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_1.
+NOTE: The data set FIDELI.FIDELI_INDIVIDU17_DIFF_3 has 4 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+28         /*
+29         L'objectif de ce programme est de fusionner de façon raisonnée les 3 bases d'individus Fideli dans une seule base complète. Il sélectionne les variables qui seront utilisées dans les programmes ultérieurs,
+30         créé directement des variables essentielles (âge,...) et identifie des populations particulières (enfants, personnes à charge) pour circonscrire le champ de mes recherches sur les couples cohabitant.
+31         A l'issu de la récolte de ces informations, il réalise un output conditionné aux individus en France métropolitaine, présents en 2016 et en éliminant les double-compte.
+32         */
+33
+34
+35         data verif.base_ind_complet2017;
+36         	set fideli.fideli_individu17_diff_1
+37         				(keep = type_fisc
+38         				type_fisc2016
+39         				anais
+40         				id_log2016
+41         				id_log
+42         				id_foy
+43         				id_foy2016
+44         				lien_familial
+45         				lien_familial2016
+46         				situf_deb
+47         				situf_fin
+48         				sexe
+49         				andec
+50         				zoxyzd2
+51         				dacoed2
+52         				resid_anchang
+53         				pres_ind
+54         				biloc
+55         				biloc2016
+56         				csdep2016
+57         				csdep
+58         				reg)
+59         		fideli.fideli_individu17_diff_2
+60         				(keep = type_fisc
+61         				type_fisc2016
+62         				anais
+63         				id_log2016
+64         				id_log
+65         				id_foy
+66         				id_foy2016
+67         				lien_familial
+68         				lien_familial2016
+69         				situf_deb
+70         				situf_fin
+71         				sexe
+72         				andec
+73         				zoxyzd2
+74         				dacoed2
+75         				resid_anchang
+76         				pres_ind
+77         				biloc
+78         				biloc2016
+79         				csdep2016
+80         				csdep
+81         				reg)
+82         		fideli.fideli_individu17_diff_3
+83         		(keep = type_fisc
+84         				type_fisc2016
+85         				anais
+86         				id_log2016
+87         				id_log
+88         				id_foy
+89         				id_foy2016
+90         				lien_familial
+91         				lien_familial2016
+92         				situf_deb
+93         				situf_fin
+94         				sexe
+95         				andec
+96         				zoxyzd2
+97         				dacoed2
+98         				resid_anchang
+99         				pres_ind
+100        				biloc
+101        				biloc2016
+102        				csdep2016
+103        				csdep
+104        				reg);
+105        	** Création de variables utiles pour analyses;
+106        		*Âge en années révolues selon l'année considérée  (ATTENTION : dans le cadre de mes recherches, l'âge utilisé est age2016, toutes les variables catégorielles qui suivent sont construitent par rapport
+107        		 	à age2016);
+108        	age2017 = 2016 - anais;
+109        	age2016 = 2015 - anais;
+110        		*Dichotomique mort;
+111        	if andec ^= "" then mort = 1; else mort = 0;
+112        		*Sexe recodé (ATTENTION : l'ensemble de la population de Fideli n'est pas codé 1 ou 2 (voir documentation), certaines personnes ainsi que les enfants n'ont pas leur sexe codé);
+113        	if sexe = "1" then sexe_reco = "Homme";
+114        	if sexe = "2" then sexe_reco = "Femme";
+115        		* Information ID (Pour l'exploration de la base Fideli il peut être intéressant d'observer quelles informations possèdent les individus selon la présence ou non d'un identifiant logement,
+116        	      particulièrement vrai pour l'étude des morts);
+117        	length quel_id $ 8;
+118        	if id_log = . and id_log2016 = . then quel_id = "0id";
+119        	if id_log = . and id_log2016 ^= . then quel_id = "id2016";
+120         	if id_log ^= . and id_log2016 = . then quel_id = "id2017";
+121        	if id_log ^= . and id_log2016 ^= . then quel_id = "2id";
+122        		* Catégorie âge;
+123        	if age2016 <= 14 then catage = "Moins ou égal à 14 ans";
+124        	if age2016 >= 15 and age2016 <= 19 then catage = "15 à 19 ans";
+125        	if age2016 >= 20 and age2016 <= 24 then catage = "20 à 24 ans";
+126        	if age2016 >= 25 and age2016 <= 39 then catage = "25 à 39 ans";
+127        	if age2016 >= 40 and age2016 <= 54 then catage = "40 à 54 ans";
+128        	if age2016 >= 55 and age2016 <= 59 then catage = "55 à 59 ans";
+129        	if age2016 >= 60 and age2016 <= 64 then catage = "60 à 64 ans";
+130        	if age2016 >= 65 and age2016 <= 79 then catage = "65 à 79 ans";
+131        	if age2016 >= 80 then catage = "80 ans ou plus";
+132        		* Catégorie âge 5 par 5 ;
+133        	if age2016 >= 18 and age2016 <= 24 then catage_5 = "18 à 24 ans";
+134        	if age2016 >= 25 and age2016 <= 29 then catage_5 = "25 à 29 ans";
+135        	if age2016 >= 30 and age2016 <= 34 then catage_5 = "30 à 34 ans";
+136        	if age2016 >= 35 and age2016 <= 39 then catage_5 = "35 à 39 ans";
+137        	if age2016 >= 40 and age2016 <= 44 then catage_5 = "40 à 44 ans";
+138        	if age2016 >= 45 and age2016 <= 49 then catage_5 = "45 à 49 ans";
+139        	if age2016 >= 50 and age2016 <= 54 then catage_5 = "50 à 54 ans";
+140        	if age2016 >= 55 and age2016 <= 59 then catage_5 = "55 à 59 ans";
+141        	if age2016 >= 60 and age2016 <= 64 then catage_5 = "60 à 64 ans";
+142        	if age2016 >= 65 and age2016 <= 69 then catage_5 = "65 à 69 ans";
+143        	if age2016 >= 70 and age2016 <= 74 then catage_5 = "70 à 74 ans";
+144        	if age2016 >= 75 and age2016 <= 79 then catage_5 = "75 à 79 ans";
+145        	if age2016 >= 80 then catage_5 = "80 ans ou plus";
+146        		* Catégorie âge -55 ans / 55 - 85 / 85 - 100 +;
+147        	if age2016 < 55 then catage_reco = "Moins de 55 ans";
+148        	if age2016 >= 55 then catage_reco = "Plus de 55 ans";
+149        		* Identification des enfants mineurs;
+150        	if  type_fisc in ("A","B","C","D","E","F","G","I","J","a","b","c","d","e","f") and age2016 <= 18
+151        		then enfant_mineur = 1; else enfant_mineur = 0;
+152        	* Identification des personnes à charge (ATTENTION : dans cette codification, les enfants mineurs sont séparés des personnes à charge pour être étudiés séparément);
+153        	if (type_fisc in ("03","04","05","06","07","08","09","10","A","B","C","D","E","F","G","I","J","a","b","c","d","e","f")
+154        		or type_fisc2016 in ("3","4","5","6","7")) and age2016 > 18
+155        		then personne_charge = 1; else personne_charge = 0;
+156        	* Personnes qui ne sont pas en couple cohabitant en 2016;
+157        	if enfant_mineur = 1 or personne_charge = 1 then champ = 0; else champ = 1;
+158        	* Condition d'apparition : être là 2 ans ou uniquement en 2017 (beaucoup ont des informations en 2016 malgré tout), être en France métropolitaine en 2016 (si pas info en 2016, être en métropole en 2017) et ne pas être un double-compte;
+159        	if pres_ind in (2,3) and biloc in ("1","0","") and biloc2016 in (0,.) and
+160        		(csdep2016 not in ("","97") or (csdep2016 = "" and csdep ^= "97")) then output;
+161        run;
+NOTE: DATA VERIF.BASE_IND_COMPLET2017
+
+
+NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_1.
+NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_2.
+NOTE: There were 4 observations read from the data set FIDELI.FIDELI_INDIVIDU17_DIFF_3.
+NOTE: The data set VERIF.BASE_IND_COMPLET2017 has 8 observations and 33 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds

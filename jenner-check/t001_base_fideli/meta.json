@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_base_fideli",
+  "source_file": "1_Base_Fideli.sas",
+  "source_blob_sha": "55dfb8c4d4083bca99014782e8f4bddbb8e0bbd7",
+  "source_commit": "0f681b1f68a74583c268e43fb03f57edc3628b5a",
+  "notes": "Merges the three Fideli individual files into one base; header prose block and the two C:\\ libnames removed, three small mock input datasets supplied in autoexec.sas. DATA step unchanged."
+}
